@@ -46,21 +46,6 @@ endif ()
 
 project (FANN)
 
-if(MSVC)
-    if(MSVC_VERSION GREATER_EQUAL "1800")
-        set(COMPILER_SUPPORTS_CXX11 ON)
-    else()
-        set(COMPILER_SUPPORTS_CXX11 OFF)
-    endif()
-else()
-    INCLUDE(CheckCXXCompilerFlag)
-    CHECK_CXX_COMPILER_FLAG(-std=c++11 COMPILER_SUPPORTS_CXX11)
-endif()
-
-IF(NOT COMPILER_SUPPORTS_CXX11)
-  message(WARNING "The compiler ${CMAKE_CXX_COMPILER} has no C++11 support. Tests will not be compiled. To enable tests use a compiler that supports C++11.")
-ENDIF()
-
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     # ugly-hack - fix [-Werror,-Wdeprecated-copy] in macos
     add_compile_options(-Wno-deprecated)
@@ -161,9 +146,10 @@ install (FILES
 
 ################# compile tests ################
 
-ADD_SUBDIRECTORY( lib/googletest )
+option(FANN_BUILD_TESTS "Build the tests (requires cmocka)" OFF)
 
-if(COMPILER_SUPPORTS_CXX11)
+if(FANN_BUILD_TESTS)
+  enable_testing()
   ADD_SUBDIRECTORY( tests )
 endif()
 

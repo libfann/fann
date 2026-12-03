@@ -7,7 +7,7 @@
         ;;
     esac
     # linux and darwin
-    cmake .
+    cmake -DFANN_BUILD_TESTS=ON .
     make
-    ./tests/fann_tests
+    ctest --output-on-failure
 )

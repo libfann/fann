@@ -77,3 +77,16 @@ You can download and install fann using the [vcpkg](https://github.com/Microsoft
     ./vcpkg install fann
 
 The fann port in vcpkg is kept up to date by Microsoft team members and community contributors. If the version is out of date, please [create an issue or pull request](https://github.com/Microsoft/vcpkg) on the vcpkg repository.
+
+## Running the tests
+
+The tests are not built by default. They need [cmocka](https://cmocka.org/), which is available as
+`libcmocka-dev` on Debian derived distributions and as `cmocka` in Homebrew and vcpkg.
+
+    mkdir build && cd build
+    cmake -DFANN_BUILD_TESTS=ON ..
+    make
+    ctest --output-on-failure
+
+The C tests in `tests/` are built for the float, double and fixed point variants of the library.
+The C++ wrapper has its own test in `tests/fann_test_cpp.cpp`.

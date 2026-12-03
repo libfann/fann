@@ -27,14 +27,18 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          submodules: recursive  # if googletest is a submodule
       
       - name: Install dependencies (Ubuntu)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake build-essential
+          sudo apt-get install -y cmake build-essential libcmocka-dev
+      
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install cmocka
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix)" >> $GITHUB_ENV
       
       - name: Set compiler (GCC)
         if: matrix.compiler == 'gcc'
@@ -59,4 +63,4 @@ jobs:
       
       - name: Run tests
         working-directory: build
-        run: ./tests/fann_tests
+        run: ctest --output-on-failure

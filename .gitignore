@@ -27,11 +27,14 @@ libfann.so*
 libdoublefann.so*
 libfixedfann.so*
 libfloatfann.so*
-tests/fann_tests
+tests/fann_test_*_double
+tests/fann_test_*_float
+tests/fann_test_*_fixed
+tests/fann_test_cpp
+tests/*.tmp
+CTestTestfile.cmake
 Testing/
 generated/
-tmpFile
-tmpfile
 cascade_train.net
 cascade_train2.net
 mushroom_float.net
