@@ -53,6 +53,19 @@ class training_data {
     if (data.train_data != NULL) train_data = fann_duplicate_train_data(data.train_data);
   }
 
+  /* Operator: operator=
+
+      Destroys the training data and replaces it with a copy of the other training data.
+      Corresponds to the C API <fann_duplicate_train_data> function.
+  */
+  training_data &operator=(const training_data &data) {
+    if (this != &data) {
+      destroy_train();
+      if (data.train_data != NULL) train_data = fann_duplicate_train_data(data.train_data);
+    }
+    return *this;
+  }
+
   /* Destructor: ~training_data
 
       Provides automatic cleanup of data.

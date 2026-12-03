@@ -255,6 +255,15 @@ class neural_net {
       */
   neural_net(const neural_net &other) : ann(NULL) { copy_from(other); }
 
+  /* Operator: operator=
+
+      Destroys the network and replaces it with a copy of the other neural_net.
+      */
+  neural_net &operator=(const neural_net &other) {
+    if (this != &other) copy_from(other);
+    return *this;
+  }
+
   /* Constructor: neural_net(struct fann *other)
 
      Creates a copy the other neural_net.

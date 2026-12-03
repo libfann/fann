@@ -356,6 +356,79 @@ static void test_training_data_callback() {
   }
 }
 
+static void test_network_assignment() {
+  const std::vector<unsigned int> two_layers{5, 1};
+  const std::vector<unsigned int> three_layers{2, 3, 1};
+  neural_net *original = new neural_net(LAYER, 3, 2, 3, 1);
+  neural_net assigned(LAYER, 2, 5, 1);
+  const std::vector<fann_type> weights = get_weights(*original);
+  training_data data;
+  callback_log original_log = {NULL, 0, 0, 0, 0};
+  callback_log assigned_log = {NULL, 0, 0, 0, 0};
+
+  data.set_train_data(4, 2, xor_input, 1, xor_output);
+  original->set_callback(log_callback, &original_log);
+  assigned.set_callback(log_callback, &assigned_log);
+  check_structure(assigned, LAYER, two_layers, 7, 6);
+
+  /* the network and its callback are replaced by copies of the ones of the original */
+  assigned = *original;
+  check_structure(assigned, LAYER, three_layers, 8, 13);
+  CHECK(get_weights(assigned) == weights);
+  assigned.train_on_data(data, 2, 1, 0.0f);
+  CHECK(assigned_log.calls == 0);
+  CHECK(original_log.net == &assigned);
+  CHECK(original_log.calls == 2);
+
+  /* assigning a network to itself changes nothing */
+  const std::vector<fann_type> trained_weights = get_weights(assigned);
+  neural_net &same = assigned;
+  assigned = same;
+  check_structure(assigned, LAYER, three_layers, 8, 13);
+  CHECK(get_weights(assigned) == trained_weights);
+
+  /* the assigned network owns its own network and callback information */
+  CHECK(get_weights(*original) == weights);
+  delete original;
+  assigned.train_on_data(data, 2, 1, 0.0f);
+  CHECK(original_log.net == &assigned);
+  CHECK(original_log.calls == 4);
+
+  neural_net empty;
+  assigned = empty;
+  CHECK(assigned.get_num_layers() == 0);
+}
+
+static void test_training_data_assignment() {
+  training_data *original = new training_data();
+  training_data assigned;
+
+  original->set_train_data(4, 2, xor_input, 1, xor_output);
+  assigned.create_train_from_callback(3, 2, 1, fill_train_data);
+  CHECK(assigned.length_train_data() == 3);
+
+  /* the data is replaced by a copy of the data of the original */
+  assigned = *original;
+  CHECK(assigned.length_train_data() == 4);
+  CHECK(assigned.get_input()[3][0] == 1.0);
+
+  /* assigning data to itself changes nothing */
+  training_data &same = assigned;
+  assigned = same;
+  CHECK(assigned.length_train_data() == 4);
+  CHECK(assigned.get_input()[3][0] == 1.0);
+
+  /* the assigned data owns its own data */
+  original->get_input()[3][0] = 5.0;
+  delete original;
+  CHECK(assigned.length_train_data() == 4);
+  CHECK(assigned.get_input()[3][0] == 1.0);
+
+  training_data empty;
+  assigned = empty;
+  CHECK(assigned.length_train_data() == 0);
+}
+
 int main() {
   RUN(test_enum_values);
   RUN(test_constructors);
@@ -366,6 +439,8 @@ int main() {
   RUN(test_training_callback);
   RUN(test_network_copy_with_callback);
   RUN(test_training_data_callback);
+  RUN(test_network_assignment);
+  RUN(test_training_data_assignment);
 
   if (failures != 0) {
     std::fprintf(stderr, "%d check(s) failed\n", failures);
