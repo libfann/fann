@@ -200,6 +200,16 @@ enum training_algorithm_enum {
      * y = cos(x*s)
      * d = s*-sin(x*s)
 
+    FANN_SIN - Periodical sinus activation function.
+     * span: 0 <= y <= 1
+     * y = sin(x*s)/2+0.5
+     * d = s*cos(x*s)/2
+
+    FANN_COS - Periodical cosinus activation function.
+     * span: 0 <= y <= 1
+     * y = cos(x*s)/2+0.5
+     * d = s*-sin(x*s)/2
+
     FANN_LINEAR_PIECE_RECT - ReLU
      * span: -inf < y < inf
      * y = x<0? 0: x
@@ -231,6 +241,8 @@ enum activation_function_enum {
   LINEAR_PIECE_SYMMETRIC,
   SIN_SYMMETRIC,
   COS_SYMMETRIC,
+  SIN,
+  COS,
   LINEAR_PIECE_RECT,
   LINEAR_PIECE_RECT_LEAKY
 };
