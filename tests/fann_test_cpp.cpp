@@ -8,6 +8,8 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -206,6 +208,20 @@ static void test_network_copy() {
   CHECK(empty_copy.get_num_layers() == 0);
 }
 
+static void test_network_copy_from_struct() {
+  const std::vector<unsigned int> three_layers{2, 3, 4};
+  struct fann *original = fann_create_standard(3, 2, 3, 4);
+  /* construct the network in memory that is not zero to catch members that are not initialized */
+  alignas(neural_net) unsigned char storage[sizeof(neural_net)];
+  std::memset(storage, 0xff, sizeof(storage));
+  neural_net *copy = new (storage) neural_net(original);
+
+  /* the copy owns its own network */
+  fann_destroy(original);
+  check_structure(*copy, LAYER, three_layers, 11, 25);
+  copy->~neural_net();
+}
+
 static void test_training_data_ownership() {
   training_data *original = new training_data();
   original->set_train_data(4, 2, xor_input, 1, xor_output);
@@ -342,6 +358,7 @@ int main() {
   RUN(test_constructors);
   RUN(test_create_methods);
   RUN(test_network_copy);
+  RUN(test_network_copy_from_struct);
   RUN(test_training_data_ownership);
   RUN(test_training_callback);
   RUN(test_network_copy_with_callback);

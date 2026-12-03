@@ -259,7 +259,7 @@ class neural_net {
 
      Creates a copy the other neural_net.
       */
-  neural_net(struct fann *other) { copy_from_struct_fann(other); }
+  neural_net(struct fann *other) : ann(NULL) { copy_from_struct_fann(other); }
 
   /* Constructor: neural_net() - DEPRECATED
 
