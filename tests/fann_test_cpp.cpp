@@ -292,6 +292,31 @@ static void test_training_callback() {
   CHECK(second.calls == 3);
 }
 
+static void test_network_copy_with_callback() {
+  neural_net *original = new neural_net(LAYER, 3, 2, 3, 1);
+  training_data data;
+  callback_log log = {NULL, 0, 0, 0, 0};
+
+  data.set_train_data(4, 2, xor_input, 1, xor_output);
+  original->set_callback(log_callback, &log);
+
+  /* the copy has the same callback and user data but the callback gets the copy */
+  neural_net copy(*original);
+  copy.train_on_data(data, 2, 1, 0.0f);
+  CHECK(log.net == &copy);
+  CHECK(log.calls == 2);
+
+  original->train_on_data(data, 2, 1, 0.0f);
+  CHECK(log.net == original);
+  CHECK(log.calls == 4);
+
+  /* the callback of the copy still works once the original is gone */
+  delete original;
+  copy.train_on_data(data, 2, 1, 0.0f);
+  CHECK(log.net == &copy);
+  CHECK(log.calls == 6);
+}
+
 static void FANN_API fill_train_data(unsigned int pos, unsigned int num_input,
                                      unsigned int num_output, fann_type *input, fann_type *output) {
   for (unsigned int i = 0; i < num_input; i++) input[i] = pos + 0.5;
@@ -319,6 +344,7 @@ int main() {
   RUN(test_network_copy);
   RUN(test_training_data_ownership);
   RUN(test_training_callback);
+  RUN(test_network_copy_with_callback);
   RUN(test_training_data_callback);
 
   if (failures != 0) {

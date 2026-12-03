@@ -253,7 +253,7 @@ class neural_net {
 
       Creates a copy the other neural_net.
       */
-  neural_net(const neural_net &other) : ann(NULL) { copy_from_struct_fann(other.ann); }
+  neural_net(const neural_net &other) : ann(NULL) { copy_from(other); }
 
   /* Constructor: neural_net(struct fann *other)
 
@@ -2931,6 +2931,21 @@ class neural_net {
     void *user_data;              // Arbitrary data pointer passed to the callback
     neural_net *net;              // This pointer for the neural network
   } user_context;
+
+  // Set the internal fann struct to a copy of the one in other
+  void copy_from(const neural_net &other) {
+    copy_from_struct_fann(other.ann);
+    if (ann != NULL) {
+      // fann_copy copies the pointer to the callback information of other, which is owned by
+      // other and refers to it, so this network needs its own
+      user_context *other_context = static_cast<user_context *>(fann_get_user_data(ann));
+      if (other_context != NULL) {
+        user_context *context = new user_context(*other_context);
+        context->net = this;
+        fann_set_user_data(ann, context);
+      }
+    }
+  }
 
 #ifndef FIXEDFANN
 
