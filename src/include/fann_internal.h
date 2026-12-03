@@ -146,7 +146,9 @@ FANN_EXTERNAL void FANN_API fann_scale_data_to_range(fann_type **data, unsigned 
 #define fann_mult(x, y) ((x * y) >> decimal_point)
 #define fann_div(x, y) (((x) << decimal_point) / y)
 #define fann_random_weight() (fann_type)(fann_rand(0, multiplier / 10))
-#define fann_random_bias_weight() (fann_type)(fann_rand((0 - multiplier) / 10, multiplier / 10))
+/* the multiplier is unsigned in the functions that use this, so it has to be cast to negate it */
+#define fann_random_bias_weight() \
+  (fann_type)(fann_rand(-((int)multiplier / 10), (int)multiplier / 10))
 
 #else
 

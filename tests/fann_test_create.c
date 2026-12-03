@@ -5,17 +5,19 @@
 #define MAX_LAYERS 8
 #define MAX_CONNECTIONS 256
 
-/* Roughly the smallest, largest and average weight of a new network. */
-#define INITIAL_WEIGHT_MIN -0.09
-#define INITIAL_WEIGHT_MAX 0.09
-#define INITIAL_WEIGHT_AVG 0.0
+/* Smallest, largest and average weight of a network, as real numbers. */
+struct weight_stats {
+  double min;
+  double max;
+  double avg;
+};
 
-/* Check the smallest, largest and average weight, as real numbers. */
-static void assert_weights(struct fann *ann, double min, double max, double avg) {
+static struct weight_stats get_weight_stats(struct fann *ann) {
   struct fann_connection connections[MAX_CONNECTIONS];
   unsigned int num_connections = fann_get_total_connections(ann);
+  struct weight_stats stats;
   double scale = 1.0;
-  double min_weight, max_weight, total_weight;
+  double total;
 
 #ifdef FIXEDFANN
   scale = fann_get_multiplier(ann);
@@ -25,27 +27,37 @@ static void assert_weights(struct fann *ann, double min, double max, double avg)
   assert_true(num_connections <= MAX_CONNECTIONS);
   fann_get_connection_array(ann, connections);
 
-  min_weight = max_weight = total_weight = connections[0].weight / scale;
+  stats.min = stats.max = total = connections[0].weight / scale;
   for (unsigned int i = 1; i < num_connections; i++) {
     double weight = connections[i].weight / scale;
-    if (weight < min_weight) min_weight = weight;
-    if (weight > max_weight) max_weight = weight;
-    total_weight += weight;
+    if (weight < stats.min) stats.min = weight;
+    if (weight > stats.max) stats.max = weight;
+    total += weight;
   }
+  stats.avg = total / num_connections;
+  return stats;
+}
 
-  assert_fann_near(min, min_weight, 0.05);
-  assert_fann_near(max, max_weight, 0.05);
-  assert_fann_near(avg, total_weight / num_connections, 0.5);
+/* Check that the smallest, largest and average weight are roughly as given. */
+static void assert_weights(struct fann *ann, double min, double max, double avg) {
+  struct weight_stats stats = get_weight_stats(ann);
+
+  assert_fann_near(min, stats.min, 0.05);
+  assert_fann_near(max, stats.max, 0.05);
+  assert_fann_near(avg, stats.avg, 0.5);
 }
 
 /* Check the weights of a network that has just been created. */
 static void assert_initial_weights(struct fann *ann) {
 #ifndef FIXEDFANN
-  assert_weights(ann, INITIAL_WEIGHT_MIN, INITIAL_WEIGHT_MAX, INITIAL_WEIGHT_AVG);
+  assert_weights(ann, -0.09, 0.09, 0.0);
 #else
-  /* A new fixed point network does not get its bias weights from a usable range, such networks
-   * are meant to be loaded from a file saved by fann_save_to_fixed. */
-  (void)ann;
+  /* Only the bias weights of a fixed point network can be negative, so the smallest weight is not
+   * always close to the lower limit. */
+  struct weight_stats stats = get_weight_stats(ann);
+
+  assert_true(stats.min >= -0.1);
+  assert_true(stats.max <= 0.1);
 #endif
 }
 
