@@ -250,6 +250,9 @@ static void test_training_data_ownership() {
   CHECK(copy.length_train_data() == 0);
   /* destroying empty data does nothing */
   copy.destroy_train();
+
+  training_data empty_copy(copy);
+  CHECK(empty_copy.length_train_data() == 0);
 }
 
 struct callback_log {

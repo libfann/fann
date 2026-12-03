@@ -49,8 +49,8 @@ class training_data {
       Copy constructor constructs a copy of the training data.
       Corresponds to the C API <fann_duplicate_train_data> function.
   */
-  training_data(const training_data &data) {
-    train_data = fann_duplicate_train_data(data.train_data);
+  training_data(const training_data &data) : train_data(NULL) {
+    if (data.train_data != NULL) train_data = fann_duplicate_train_data(data.train_data);
   }
 
   /* Destructor: ~training_data
