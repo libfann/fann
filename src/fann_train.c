@@ -41,7 +41,8 @@ fann_type fann_activation_derived(unsigned int activation_function, fann_type st
     case FANN_LINEAR_PIECE_SYMMETRIC:
       return (fann_type)fann_linear_derive(steepness, value);
     case FANN_LINEAR_PIECE_RECT:
-      return (fann_type)((value < 0) ? 0 : steepness);
+      /* the value is never negative, so the sum tells if the neuron is active */
+      return (fann_type)((sum < 0) ? 0 : steepness);
     case FANN_LINEAR_PIECE_RECT_LEAKY:
       return (fann_type)((value < 0) ? steepness * 0.01 : steepness);
     case FANN_SIGMOID:
