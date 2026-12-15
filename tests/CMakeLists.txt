@@ -43,6 +43,7 @@ endforeach()
 foreach(variant double float)
   fann_add_c_test(fann_test_train ${variant})
   fann_add_c_test(fann_test_gradient ${variant})
+  fann_add_c_test(fann_test_cascade ${variant})
 endforeach()
 
 # The C++ wrapper needs C++11.
