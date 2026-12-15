@@ -351,6 +351,34 @@ static void test_train_leaky_relu_inactive(void **state) {
   assert_train_hidden_neuron(FANN_LINEAR_PIECE_RECT_LEAKY, -1.0, -0.5, 0.22, expected_weights);
 }
 
+static void test_train_rprop_zero_slope(void **state) {
+  /* the hidden neuron is not active, so only the bias weight of the output has a slope */
+  const fann_type expected_weights[] = {-1.0, -0.5, 2.0, 0.37};
+  fann_type input[] = {1.0};
+  fann_type desired_output[] = {1.25};
+  struct fann_train_data *data = fann_create_train_array(1, 1, input, 1, desired_output);
+  struct fann *ann = create_hidden_neuron_network(FANN_LINEAR_PIECE_RECT, -1.0, -0.5);
+  (void)state;
+
+  assert_non_null(data);
+  fann_set_training_algorithm(ann, FANN_TRAIN_RPROP);
+  assert_fann_near(0.1, fann_get_rprop_delta_zero(ann), 1e-6);
+  assert_fann_near(1.2, fann_get_rprop_increase_factor(ann), 1e-6);
+  fann_train_epoch(ann, data);
+
+  assert_hidden_neuron_weights(ann, expected_weights, 1e-6);
+  fann_destroy_train(data);
+  fann_destroy(ann);
+}
+
+static void test_train_rprop_xor_relu(void **state) {
+  struct fann *ann = create_xor_network(FANN_LINEAR_PIECE_RECT);
+  (void)state;
+
+  fann_set_training_algorithm(ann, FANN_TRAIN_RPROP);
+  assert_train_on_xor(ann, 1000);
+}
+
 static void test_train_momentum(void **state) {
   /* the first step changes the weights by 1, 1, 0.75 and 0.5, half of that is added to the second
    */
@@ -417,6 +445,8 @@ int main(void) {
       cmocka_unit_test_setup(test_train_stop_function_bit, fann_test_setup),
       cmocka_unit_test_setup(test_train_callback, fann_test_setup),
       cmocka_unit_test_setup(test_train_epoch_data_mismatch, fann_test_setup),
+      cmocka_unit_test_setup(test_train_rprop_zero_slope, fann_test_setup),
+      cmocka_unit_test_setup(test_train_rprop_xor_relu, fann_test_setup),
       cmocka_unit_test_setup(test_train_momentum, fann_test_setup),
       cmocka_unit_test_setup(test_test, fann_test_setup),
   };
