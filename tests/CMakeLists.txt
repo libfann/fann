@@ -37,6 +37,7 @@ endfunction()
 foreach(variant double float fixed)
   fann_add_c_test(fann_test_create ${variant})
   fann_add_c_test(fann_test_data ${variant})
+  fann_add_c_test(fann_test_error ${variant})
 endforeach()
 
 # Training is not available in the fixed point library.
