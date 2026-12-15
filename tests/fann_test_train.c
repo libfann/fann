@@ -5,6 +5,9 @@
 static fann_type xor_input[] = {0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0};
 static fann_type xor_output[] = {0.0, 1.0, 1.0, 0.0};
 
+/* The most weights that a network of these tests has. */
+#define MAX_WEIGHTS 33
+
 /* Train the network on the XOR data and destroy it. */
 static void assert_train_on_xor(struct fann *ann, unsigned int max_epochs) {
   struct fann_train_data *data = fann_create_train_array(4, 2, xor_input, 1, xor_output);
@@ -19,11 +22,27 @@ static void assert_train_on_xor(struct fann *ann, unsigned int max_epochs) {
   fann_destroy(ann);
 }
 
+/*
+ * Give the weights of the network a fixed pattern instead of the random values that it was created
+ * with, so the result of training does not depend on the random number generator of the platform.
+ */
+static void set_fixed_weights(struct fann *ann) {
+  fann_type weights[MAX_WEIGHTS];
+  const unsigned int num_weights = fann_get_total_connections(ann);
+
+  assert_true(num_weights <= MAX_WEIGHTS);
+  for (unsigned int i = 0; i < num_weights; i++) {
+    weights[i] = (fann_type)(((int)(i * 7 % 11) - 5) / 5.0);
+  }
+  fann_set_weights(ann, weights);
+}
+
 static void test_train_on_data_xor(void **state) {
   struct fann *ann = fann_create_standard(3, 2, 3, 1);
   (void)state;
 
   assert_non_null(ann);
+  set_fixed_weights(ann);
   assert_train_on_xor(ann, 100);
 }
 
@@ -32,6 +51,7 @@ static void test_train_on_data_xor_sin(void **state) {
   (void)state;
 
   assert_non_null(ann);
+  set_fixed_weights(ann);
   fann_set_activation_function_hidden(ann, FANN_SIN);
   fann_set_activation_steepness_hidden(ann, 1.0);
   assert_train_on_xor(ann, 100);
@@ -42,6 +62,7 @@ static void test_train_on_data_xor_cos(void **state) {
   (void)state;
 
   assert_non_null(ann);
+  set_fixed_weights(ann);
   fann_set_activation_function_hidden(ann, FANN_COS);
   fann_set_activation_steepness_hidden(ann, 1.0);
   assert_train_on_xor(ann, 100);
@@ -54,6 +75,7 @@ static void test_train_incremental_xor(void **state) {
   (void)state;
 
   assert_non_null(ann);
+  set_fixed_weights(ann);
   for (unsigned int i = 0; i < 100000; i++) {
     for (unsigned int j = 0; j < 4; j++) fann_train(ann, input[j], output[j]);
   }
@@ -62,20 +84,12 @@ static void test_train_incremental_xor(void **state) {
   fann_destroy(ann);
 }
 
-/*
- * Create a network for the XOR data that has hidden neurons of the given activation function. The
- * initial weights follow a fixed pattern instead of being random, so the result of training does
- * not depend on the random number generator of the platform.
- */
+/* Create a network for the XOR data that has hidden neurons of the given activation function. */
 static struct fann *create_xor_network(enum fann_activationfunc_enum hidden_function) {
-  fann_type weights[33];
   struct fann *ann = fann_create_standard(3, 2, 8, 1);
 
   assert_non_null(ann);
-  assert_int_equal(33, fann_get_total_connections(ann));
-  for (int i = 0; i < 33; i++) weights[i] = (fann_type)((i * 7 % 11 - 5) / 5.0);
-  fann_set_weights(ann, weights);
-
+  set_fixed_weights(ann);
   fann_set_activation_function_hidden(ann, hidden_function);
   fann_set_activation_steepness_hidden(ann, 1.0);
   return ann;
