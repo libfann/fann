@@ -108,8 +108,15 @@ ACTIVATION_TEST(sigmoid_symmetric, FANN_SIGMOID_SYMMETRIC, STEPWISE_EPSILON)
 
 static void test_activation_not_available(void **state) {
   const enum fann_activationfunc_enum functions[] = {
-      FANN_GAUSSIAN,         FANN_GAUSSIAN_SYMMETRIC, FANN_GAUSSIAN_STEPWISE, FANN_ELLIOT,
-      FANN_ELLIOT_SYMMETRIC, FANN_SIN_SYMMETRIC,      FANN_COS_SYMMETRIC,
+      FANN_GAUSSIAN,
+      FANN_GAUSSIAN_SYMMETRIC,
+      FANN_GAUSSIAN_STEPWISE,
+      FANN_ELLIOT,
+      FANN_ELLIOT_SYMMETRIC,
+      FANN_SIN_SYMMETRIC,
+      FANN_COS_SYMMETRIC,
+      FANN_SIN,
+      FANN_COS,
   };
   fann_type input[] = {FANN_NUM(0.5)};
   (void)state;

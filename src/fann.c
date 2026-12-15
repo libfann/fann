@@ -707,6 +707,8 @@ FANN_EXTERNAL fann_type *FANN_API fann_run(struct fann *ann, fann_type *input) {
         case FANN_GAUSSIAN_STEPWISE:
         case FANN_SIN_SYMMETRIC:
         case FANN_COS_SYMMETRIC:
+        case FANN_SIN:
+        case FANN_COS:
           fann_error((struct fann_error *)ann, FANN_E_CANT_USE_ACTIVATION);
           break;
       }
