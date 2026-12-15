@@ -98,6 +98,9 @@ enum stop_function_enum { STOPFUNC_MSE = FANN_STOPFUNC_MSE, STOPFUNC_BIT };
             FANN_TRAIN_SARPROP - THE SARPROP ALGORITHM: A SIMULATED ANNEALING ENHANCEMENT TO
    RESILIENT BACK PROPAGATION
         http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.47.8197&rep=rep1&type=pdf
+            TRAIN_ADAM - The Adam algorithm, a batch training algorithm that adapts the step of
+   every weight with estimates of the first and second moments of its gradient. It uses the
+   learning_rate parameter and the adam_beta1, adam_beta2 and adam_epsilon parameters.
 
 
         See also:
@@ -108,7 +111,8 @@ enum training_algorithm_enum {
   TRAIN_BATCH,
   TRAIN_RPROP,
   TRAIN_QUICKPROP,
-  TRAIN_SARPROP
+  TRAIN_SARPROP,
+  TRAIN_ADAM
 };
 
 /* Enum: activation_function_enum

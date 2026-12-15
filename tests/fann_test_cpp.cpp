@@ -102,6 +102,7 @@ static void test_enum_values() {
   CHECK_ENUM(TRAIN_RPROP, FANN_TRAIN_RPROP);
   CHECK_ENUM(TRAIN_QUICKPROP, FANN_TRAIN_QUICKPROP);
   CHECK_ENUM(TRAIN_SARPROP, FANN_TRAIN_SARPROP);
+  CHECK_ENUM(TRAIN_ADAM, FANN_TRAIN_ADAM);
 
   CHECK_ENUM(ERRORFUNC_LINEAR, FANN_ERRORFUNC_LINEAR);
   CHECK_ENUM(ERRORFUNC_TANH, FANN_ERRORFUNC_TANH);
@@ -457,6 +458,9 @@ static void test_parameters() {
   CHECK_PARAM(sarprop_step_error_threshold_factor, 0.2f);
   CHECK_PARAM(sarprop_step_error_shift, 1.5f);
   CHECK_PARAM(sarprop_temperature, 0.02f);
+  CHECK_PARAM(adam_beta1, 0.8f);
+  CHECK_PARAM(adam_beta2, 0.99f);
+  CHECK_PARAM(adam_epsilon, 1e-6f);
   CHECK_PARAM(cascade_output_change_fraction, 0.02f);
   CHECK_PARAM(cascade_output_stagnation_epochs, 10u);
   CHECK_PARAM(cascade_candidate_change_fraction, 0.03f);
@@ -472,6 +476,18 @@ static void test_parameters() {
   CHECK(net.get_sarprop_weight_decay_shift() == -5.5f);
   CHECK(net.get_sarprop_step_error_threshold_factor() == 0.2f);
   CHECK(net.get_sarprop_step_error_shift() == 1.5f);
+}
+
+static void test_train_with_adam() {
+  neural_net net(LAYER, 3, 2, 8, 1);
+  training_data data;
+
+  data.set_train_data(4, 2, xor_input, 1, xor_output);
+  net.set_activation_function_hidden(SIGMOID_SYMMETRIC);
+  net.set_training_algorithm(TRAIN_ADAM);
+  net.set_learning_rate(0.01f);
+  net.train_on_data(data, 5000, 0, 0.001f);
+  CHECK(net.get_MSE() < 0.001f);
 }
 
 static void test_error_string() {
@@ -502,6 +518,7 @@ int main() {
   RUN(test_network_assignment);
   RUN(test_training_data_assignment);
   RUN(test_parameters);
+  RUN(test_train_with_adam);
   RUN(test_error_string);
 
   if (failures != 0) {

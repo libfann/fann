@@ -1657,6 +1657,108 @@ class neural_net {
     }
   }
 
+  /* Method: get_adam_beta1
+
+     The exponential decay rate that the Adam algorithm uses for the first moment estimates.
+
+     The default beta1 is 0.9.
+
+     See also:
+       <set_adam_beta1>, <fann_get_adam_beta1>
+
+     This function appears in FANN >= 2.3.0.
+  */
+  float get_adam_beta1() {
+    float res = 0.0f;
+    if (ann != NULL) {
+      res = fann_get_adam_beta1(ann);
+    }
+    return res;
+  }
+
+  /* Method: set_adam_beta1
+
+     Set the exponential decay rate that the Adam algorithm uses for the first moment estimates.
+
+     See also:
+       <get_adam_beta1>, <fann_set_adam_beta1>
+
+     This function appears in FANN >= 2.3.0.
+  */
+  void set_adam_beta1(float adam_beta1) {
+    if (ann != NULL) {
+      fann_set_adam_beta1(ann, adam_beta1);
+    }
+  }
+
+  /* Method: get_adam_beta2
+
+     The exponential decay rate that the Adam algorithm uses for the second moment estimates.
+
+     The default beta2 is 0.999.
+
+     See also:
+       <set_adam_beta2>, <fann_get_adam_beta2>
+
+     This function appears in FANN >= 2.3.0.
+  */
+  float get_adam_beta2() {
+    float res = 0.0f;
+    if (ann != NULL) {
+      res = fann_get_adam_beta2(ann);
+    }
+    return res;
+  }
+
+  /* Method: set_adam_beta2
+
+     Set the exponential decay rate that the Adam algorithm uses for the second moment estimates.
+
+     See also:
+       <get_adam_beta2>, <fann_set_adam_beta2>
+
+     This function appears in FANN >= 2.3.0.
+  */
+  void set_adam_beta2(float adam_beta2) {
+    if (ann != NULL) {
+      fann_set_adam_beta2(ann, adam_beta2);
+    }
+  }
+
+  /* Method: get_adam_epsilon
+
+     The small constant that the Adam algorithm uses for numerical stability.
+
+     The default epsilon is 1e-8.
+
+     See also:
+       <set_adam_epsilon>, <fann_get_adam_epsilon>
+
+     This function appears in FANN >= 2.3.0.
+  */
+  float get_adam_epsilon() {
+    float res = 0.0f;
+    if (ann != NULL) {
+      res = fann_get_adam_epsilon(ann);
+    }
+    return res;
+  }
+
+  /* Method: set_adam_epsilon
+
+     Set the small constant that the Adam algorithm uses for numerical stability.
+
+     See also:
+       <get_adam_epsilon>, <fann_set_adam_epsilon>
+
+     This function appears in FANN >= 2.3.0.
+  */
+  void set_adam_epsilon(float adam_epsilon) {
+    if (ann != NULL) {
+      fann_set_adam_epsilon(ann, adam_epsilon);
+    }
+  }
+
   /* Method: get_num_input
 
      Get the number of input neurons.
