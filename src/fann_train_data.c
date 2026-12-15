@@ -667,6 +667,21 @@ int fann_save_train_internal(struct fann_train_data *data, const char *filename,
   return retval;
 }
 
+#ifndef FIXEDFANN
+/* INTERNAL FUNCTION
+   Save a value of the train data, without decimals if it is a whole number.
+ */
+static void fann_save_train_value(FILE *file, fann_type value) {
+  const double rounded = floor(value + 0.5);
+
+  if (fabs(rounded) < 1000000000.0 && floor(value * 1000000.0 + 0.5) == rounded * 1000000.0) {
+    fprintf(file, "%d ", (int)rounded);
+  } else {
+    fprintf(file, "%f ", value);
+  }
+}
+#endif
+
 /* INTERNAL FUNCTION
    Save the train data structure.
  */
@@ -690,12 +705,7 @@ int fann_save_train_internal_fd(struct fann_train_data *data, FILE *file, const 
       if (save_as_fixed) {
         fprintf(file, "%d ", (int)(data->input[i][j] * multiplier));
       } else {
-        if (((int)floor(data->input[i][j] + 0.5) * 1000000) ==
-            ((int)floor(data->input[i][j] * 1000000.0 + 0.5))) {
-          fprintf(file, "%d ", (int)data->input[i][j]);
-        } else {
-          fprintf(file, "%f ", data->input[i][j]);
-        }
+        fann_save_train_value(file, data->input[i][j]);
       }
 #else
       fprintf(file, FANNPRINTF " ", data->input[i][j]);
@@ -708,12 +718,7 @@ int fann_save_train_internal_fd(struct fann_train_data *data, FILE *file, const 
       if (save_as_fixed) {
         fprintf(file, "%d ", (int)(data->output[i][j] * multiplier));
       } else {
-        if (((int)floor(data->output[i][j] + 0.5) * 1000000) ==
-            ((int)floor(data->output[i][j] * 1000000.0 + 0.5))) {
-          fprintf(file, "%d ", (int)data->output[i][j]);
-        } else {
-          fprintf(file, "%f ", data->output[i][j]);
-        }
+        fann_save_train_value(file, data->output[i][j]);
       }
 #else
       fprintf(file, FANNPRINTF " ", data->output[i][j]);

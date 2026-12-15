@@ -370,6 +370,36 @@ static void test_save_scaling(void **state) {
   fann_destroy(loaded);
 }
 
+static void test_save_train_values(void **state) {
+  /* numbers that are whole, or less than a millionth from it, are saved without decimals */
+  fann_type input[] = {
+      (fann_type)0.9999999, (fann_type)2.9999999, (fann_type)-0.9999999, 3000.0, 1.5, -2.0,
+      3000000000.0};
+  fann_type output[] = {(fann_type)-0.000001};
+  char content[MAX_FILE_SIZE];
+  struct fann_train_data *data = fann_create_train_array(1, 7, input, 1, output);
+  struct fann_train_data *loaded;
+  (void)state;
+
+  assert_non_null(data);
+  assert_int_equal(0, fann_save_train(data, FANN_TEST_TMP_FILE));
+  read_file(content);
+  assert_string_equal("1 7 1\n1 3 -1 3000 1.500000 -2 3000000000.000000 \n-0.000001 \n", content);
+
+  loaded = fann_read_train_from_file(FANN_TEST_TMP_FILE);
+  assert_non_null(loaded);
+  assert_int_equal(1, fann_length_train_data(loaded));
+  assert_int_equal(7, fann_num_input_train_data(loaded));
+  assert_int_equal(1, fann_num_output_train_data(loaded));
+  for (int i = 0; i < 7; i++) {
+    assert_fann_near(input[i], fann_get_train_input(loaded, 0)[i], 1e-6);
+  }
+  assert_fann_near(output[0], fann_get_train_output(loaded, 0)[0], 1e-9);
+
+  fann_destroy_train(data);
+  fann_destroy_train(loaded);
+}
+
 static void test_save_train_to_fixed(void **state) {
   fann_type input[] = {0.5, -0.25, 1.0, 0.0, 0.125, -1.0};
   fann_type output[] = {2.0, -0.5};
@@ -440,6 +470,7 @@ int main(void) {
 #else
       cmocka_unit_test_setup_teardown(test_save_to_fixed, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_save_scaling, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_save_train_values, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_save_train_to_fixed, quiet_setup, quiet_teardown),
 #endif
       cmocka_unit_test_setup_teardown(test_read_train_from_invalid_file, quiet_setup,
