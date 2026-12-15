@@ -464,13 +464,13 @@ int fann_train_candidates(struct fann *ann, struct fann_train_data *data) {
   unsigned int min_epochs = ann->cascade_min_cand_epochs;
   unsigned int stagnation = max_epochs;
 
+  /* the number of candidates can have changed since the last training */
+  fann_safe_free(ann->cascade_candidate_scores);
+  ann->cascade_candidate_scores =
+      (fann_type *)malloc(fann_get_cascade_num_candidates(ann) * sizeof(fann_type));
   if (ann->cascade_candidate_scores == NULL) {
-    ann->cascade_candidate_scores =
-        (fann_type *)malloc(fann_get_cascade_num_candidates(ann) * sizeof(fann_type));
-    if (ann->cascade_candidate_scores == NULL) {
-      fann_error((struct fann_error *)ann, FANN_E_CANT_ALLOCATE_MEM);
-      return 0;
-    }
+    fann_error((struct fann_error *)ann, FANN_E_CANT_ALLOCATE_MEM);
+    return 0;
   }
 
   for (i = 0; i < max_epochs; i++) {

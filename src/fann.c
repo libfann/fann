@@ -866,20 +866,8 @@ FANN_EXTERNAL struct fann *FANN_API fann_copy(struct fann *orig) {
 
   copy->cascade_num_candidate_groups = orig->cascade_num_candidate_groups;
 
-  /* copy candidate scores, if used */
-  if (orig->cascade_candidate_scores == NULL) {
-    copy->cascade_candidate_scores = NULL;
-  } else {
-    copy->cascade_candidate_scores =
-        (fann_type *)malloc(fann_get_cascade_num_candidates(copy) * sizeof(fann_type));
-    if (copy->cascade_candidate_scores == NULL) {
-      fann_error((struct fann_error *)orig, FANN_E_CANT_ALLOCATE_MEM);
-      fann_destroy(copy);
-      return NULL;
-    }
-    memcpy(copy->cascade_candidate_scores, orig->cascade_candidate_scores,
-           fann_get_cascade_num_candidates(copy) * sizeof(fann_type));
-  }
+  /* the candidate scores are only used during cascade training, which allocates them */
+  copy->cascade_candidate_scores = NULL;
 #endif /* FIXEDFANN */
 
   copy->quickprop_decay = orig->quickprop_decay;

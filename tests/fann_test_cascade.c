@@ -269,6 +269,38 @@ static void test_train_adam_around_cascadetrain(void **state) {
   assert_train_around_cascadetrain(FANN_TRAIN_ADAM);
 }
 
+static void test_cascadetrain_with_more_candidates(void **state) {
+  enum fann_activationfunc_enum functions[] = {FANN_SIGMOID_SYMMETRIC, FANN_GAUSSIAN};
+  fann_type steepnesses[] = {0.5, 1.0};
+  struct fann_train_data *data = create_xor_data();
+  struct fann *ann = create_network();
+  struct fann *copy;
+  (void)state;
+
+  fann_set_cascade_activation_functions(ann, functions, 2);
+  fann_set_cascade_activation_steepnesses(ann, steepnesses, 2);
+  fann_set_cascade_num_candidate_groups(ann, 1);
+  assert_int_equal(4, fann_get_cascade_num_candidates(ann));
+  fann_cascadetrain_on_data(ann, data, 1, 0, -1.0f);
+  assert_int_equal(5, fann_get_total_neurons(ann));
+  assert_true(fann_get_activation_function(ann, 1, 0) == FANN_SIGMOID_SYMMETRIC ||
+              fann_get_activation_function(ann, 1, 0) == FANN_GAUSSIAN);
+
+  /* the next training has more candidates than the one before */
+  fann_set_cascade_num_candidate_groups(ann, 4);
+  assert_int_equal(16, fann_get_cascade_num_candidates(ann));
+  copy = fann_copy(ann);
+  assert_same_output(ann, copy);
+  fann_cascadetrain_on_data(ann, data, 1, 0, -1.0f);
+  assert_int_equal(6, fann_get_total_neurons(ann));
+  fann_cascadetrain_on_data(copy, data, 1, 0, -1.0f);
+  assert_int_equal(6, fann_get_total_neurons(copy));
+
+  fann_destroy(copy);
+  fann_destroy_train(data);
+  fann_destroy(ann);
+}
+
 int main(void) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test_setup(test_cascadetrain_on_data, fann_test_setup),
@@ -285,6 +317,7 @@ int main(void) {
       cmocka_unit_test_setup(test_train_quickprop_around_cascadetrain, fann_test_setup),
       cmocka_unit_test_setup(test_train_sarprop_around_cascadetrain, fann_test_setup),
       cmocka_unit_test_setup(test_train_adam_around_cascadetrain, fann_test_setup),
+      cmocka_unit_test_setup(test_cascadetrain_with_more_candidates, fann_test_setup),
   };
 
   return cmocka_run_group_tests(tests, NULL, NULL);
