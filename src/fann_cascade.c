@@ -209,6 +209,7 @@ float fann_train_outputs_epoch(struct fann *ann, struct fann_train_data *data) {
       break;
     case FANN_TRAIN_BATCH:
     case FANN_TRAIN_INCREMENTAL:
+    case FANN_TRAIN_ADAM:
       fann_error((struct fann_error *)ann, FANN_E_CANT_USE_TRAIN_ALG);
   }
 
@@ -638,6 +639,7 @@ void fann_update_candidate_weights(struct fann *ann, unsigned int num_data) {
       break;
     case FANN_TRAIN_BATCH:
     case FANN_TRAIN_INCREMENTAL:
+    case FANN_TRAIN_ADAM:
       fann_error((struct fann_error *)ann, FANN_E_CANT_USE_TRAIN_ALG);
       break;
   }

@@ -119,6 +119,11 @@ static void test_cascadetrain_batch(void **state) {
   assert_cascadetrain_without_algorithm(FANN_TRAIN_BATCH);
 }
 
+static void test_cascadetrain_adam(void **state) {
+  (void)state;
+  assert_cascadetrain_without_algorithm(FANN_TRAIN_ADAM);
+}
+
 /* What the callback has seen and the call that it stops the training at. */
 struct callback_state {
   struct fann_train_data *data;
@@ -309,6 +314,7 @@ int main(void) {
       cmocka_unit_test_setup(test_cascadetrain_sarprop, fann_test_setup),
       cmocka_unit_test_setup(test_cascadetrain_incremental, fann_test_setup),
       cmocka_unit_test_setup(test_cascadetrain_batch, fann_test_setup),
+      cmocka_unit_test_setup(test_cascadetrain_adam, fann_test_setup),
       cmocka_unit_test_setup(test_cascadetrain_callback, fann_test_setup),
       cmocka_unit_test_setup(test_copy_and_save_after_cascadetrain, fann_test_setup),
       cmocka_unit_test_setup(test_train_incremental_around_cascadetrain, fann_test_setup),
