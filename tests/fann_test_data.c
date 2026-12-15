@@ -271,6 +271,89 @@ static void test_scale_train(void **state) {
   fann_destroy_train(data);
 }
 
+static void test_descale_train(void **state) {
+  fann_type input[] = {0.0, 1.0, 0.5, 1.0, 2.0, 0.5};
+  fann_type output[] = {0.0, 1.5};
+  struct fann_train_data *data = fann_create_train_array(2, 3, input, 1, output);
+  struct fann *ann = fann_create_standard(2, 3, 1);
+  (void)state;
+
+  assert_non_null(data);
+  assert_non_null(ann);
+  assert_int_equal(0, fann_set_scaling_params(ann, data, -1.0, 1.0, 0.0, 1.0));
+  fann_scale_train(ann, data);
+  fann_descale_train(ann, data);
+
+  for (unsigned int i = 0; i < 2; i++) {
+    for (unsigned int j = 0; j < 3; j++) {
+      assert_fann_near(input[i * 3 + j], fann_get_train_input(data, i)[j], 1e-6);
+    }
+    assert_fann_near(output[i], fann_get_train_output(data, i)[0], 1e-6);
+  }
+
+  fann_destroy(ann);
+  fann_destroy_train(data);
+}
+
+static void test_scale_input_and_output(void **state) {
+  fann_type input[] = {0.0, 1.0, 0.5, 1.0, 2.0, 0.5};
+  fann_type output[] = {0.0, 1.5};
+  /* in the middle of the range of each input and a quarter into the range of the output */
+  fann_type input_vector[] = {0.5, 1.5, 0.5};
+  fann_type output_vector[] = {0.375};
+  struct fann_train_data *data = fann_create_train_array(2, 3, input, 1, output);
+  struct fann *ann = fann_create_standard(2, 3, 1);
+  (void)state;
+
+  assert_non_null(data);
+  assert_non_null(ann);
+  assert_int_equal(0, fann_set_input_scaling_params(ann, data, -1.0, 1.0));
+  assert_int_equal(0, fann_set_output_scaling_params(ann, data, 0.0, 1.0));
+
+  fann_scale_input(ann, input_vector);
+  assert_fann_near(0.0, input_vector[0], 1e-6);
+  assert_fann_near(0.0, input_vector[1], 1e-6);
+  assert_fann_near(0.5, input_vector[2], 1e-6);
+  fann_descale_input(ann, input_vector);
+  assert_fann_near(0.5, input_vector[0], 1e-6);
+  assert_fann_near(1.5, input_vector[1], 1e-6);
+  assert_fann_near(0.5, input_vector[2], 1e-6);
+
+  fann_scale_output(ann, output_vector);
+  assert_fann_near(0.25, output_vector[0], 1e-6);
+  fann_descale_output(ann, output_vector);
+  assert_fann_near(0.375, output_vector[0], 1e-6);
+
+  fann_destroy(ann);
+  fann_destroy_train(data);
+}
+
+static void test_clear_scaling_params(void **state) {
+  fann_type input[] = {0.0, 1.0, 0.5, 1.0, 2.0, 0.5};
+  fann_type output[] = {0.0, 1.5};
+  struct fann_train_data *data = fann_create_train_array(2, 3, input, 1, output);
+  struct fann *ann = fann_create_standard(2, 3, 1);
+  (void)state;
+
+  assert_non_null(data);
+  assert_non_null(ann);
+  assert_int_equal(0, fann_set_scaling_params(ann, data, -1.0, 1.0, 0.0, 1.0));
+  assert_int_equal(0, fann_clear_scaling_params(ann));
+
+  /* the cleared parameters do not change the data */
+  fann_scale_train(ann, data);
+  for (unsigned int i = 0; i < 2; i++) {
+    for (unsigned int j = 0; j < 3; j++) {
+      assert_fann_near(input[i * 3 + j], fann_get_train_input(data, i)[j], 1e-6);
+    }
+    assert_fann_near(output[i], fann_get_train_output(data, i)[0], 1e-6);
+  }
+  assert_int_equal(FANN_E_NO_ERROR, fann_get_errno((struct fann_error *)ann));
+
+  fann_destroy(ann);
+  fann_destroy_train(data);
+}
+
 static void test_scale_without_scaling_params(void **state) {
   /* Scaling without setting the scaling parameters should fail and leave the data alone. */
   fann_type input[] = {0.0, 1.0, 0.5};
@@ -331,6 +414,9 @@ int main(void) {
       cmocka_unit_test_setup(test_scale_train_data, setup),
 #ifndef FIXEDFANN
       cmocka_unit_test_setup(test_scale_train, setup),
+      cmocka_unit_test_setup(test_descale_train, setup),
+      cmocka_unit_test_setup(test_scale_input_and_output, setup),
+      cmocka_unit_test_setup(test_clear_scaling_params, setup),
       cmocka_unit_test_setup(test_scale_without_scaling_params, setup),
 #endif
   };
