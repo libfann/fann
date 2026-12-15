@@ -679,24 +679,26 @@ FANN_EXTERNAL fann_type *FANN_API fann_run(struct fann *ann, fann_type *input) {
         case FANN_THRESHOLD_SYMMETRIC:
           neuron_it->value = (fann_type)((neuron_sum < 0) ? -multiplier : multiplier);
           break;
+        /* the linear functions use the sum that the steepness has been applied to */
         case FANN_LINEAR:
-          neuron_it->value = neuron_sum;
+          neuron_it->value = neuron_it->sum;
           break;
         case FANN_LINEAR_PIECE:
-          neuron_it->value = (fann_type)((neuron_sum < 0)            ? 0
-                                         : (neuron_sum > multiplier) ? multiplier
-                                                                     : neuron_sum);
+          neuron_it->value = (fann_type)((neuron_it->sum < 0)            ? 0
+                                         : (neuron_it->sum > multiplier) ? multiplier
+                                                                         : neuron_it->sum);
           break;
         case FANN_LINEAR_PIECE_SYMMETRIC:
-          neuron_it->value = (fann_type)((neuron_sum < -multiplier)  ? -multiplier
-                                         : (neuron_sum > multiplier) ? multiplier
-                                                                     : neuron_sum);
+          neuron_it->value = (fann_type)((neuron_it->sum < -multiplier)  ? -multiplier
+                                         : (neuron_it->sum > multiplier) ? multiplier
+                                                                         : neuron_it->sum);
           break;
         case FANN_LINEAR_PIECE_RECT:
-          neuron_it->value = (fann_type)((neuron_sum < 0) ? 0 : neuron_sum);
+          neuron_it->value = (fann_type)((neuron_it->sum < 0) ? 0 : neuron_it->sum);
           break;
         case FANN_LINEAR_PIECE_RECT_LEAKY:
-          neuron_it->value = (fann_type)((neuron_sum < 0) ? 0.01 * neuron_sum : neuron_sum);
+          neuron_it->value =
+              (fann_type)((neuron_it->sum < 0) ? 0.01 * neuron_it->sum : neuron_it->sum);
           break;
         case FANN_ELLIOT:
         case FANN_ELLIOT_SYMMETRIC:
