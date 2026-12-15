@@ -429,6 +429,44 @@ static void test_training_data_assignment() {
   CHECK(assigned.length_train_data() == 0);
 }
 
+/* Set a parameter to a value that is not its default and read it back. */
+#define CHECK_PARAM(name, value)        \
+  do {                                  \
+    CHECK(net.get_##name() != (value)); \
+    net.set_##name(value);              \
+    CHECK(net.get_##name() == (value)); \
+  } while (0)
+
+static void test_parameters() {
+  neural_net net(LAYER, 3, 2, 3, 1);
+
+  CHECK_PARAM(training_algorithm, TRAIN_QUICKPROP);
+  CHECK_PARAM(train_error_function, ERRORFUNC_LINEAR);
+  CHECK_PARAM(train_stop_function, STOPFUNC_BIT);
+  CHECK_PARAM(learning_rate, 0.25f);
+  CHECK_PARAM(learning_momentum, 0.125f);
+  CHECK_PARAM(bit_fail_limit, 0.5);
+  CHECK_PARAM(quickprop_decay, -0.002f);
+  CHECK_PARAM(quickprop_mu, 1.5f);
+  CHECK_PARAM(rprop_increase_factor, 1.3f);
+  CHECK_PARAM(rprop_decrease_factor, 0.25f);
+  CHECK_PARAM(rprop_delta_min, 0.001f);
+  CHECK_PARAM(rprop_delta_max, 40.0f);
+  CHECK_PARAM(rprop_delta_zero, 0.2f);
+  CHECK_PARAM(cascade_output_change_fraction, 0.02f);
+  CHECK_PARAM(cascade_output_stagnation_epochs, 10u);
+  CHECK_PARAM(cascade_candidate_change_fraction, 0.03f);
+  CHECK_PARAM(cascade_candidate_stagnation_epochs, 11u);
+  CHECK_PARAM(cascade_weight_multiplier, 0.5);
+  CHECK_PARAM(cascade_candidate_limit, 500.0);
+  CHECK_PARAM(cascade_max_out_epochs, 140u);
+  CHECK_PARAM(cascade_max_cand_epochs, 130u);
+  CHECK_PARAM(cascade_num_candidate_groups, 3u);
+
+  /* the other parameters have kept their values */
+  CHECK(net.get_rprop_delta_max() == 40.0f);
+}
+
 static void test_error_string() {
   neural_net net(LAYER, 3, 2, 3, 1);
 
@@ -456,6 +494,7 @@ int main() {
   RUN(test_training_data_callback);
   RUN(test_network_assignment);
   RUN(test_training_data_assignment);
+  RUN(test_parameters);
   RUN(test_error_string);
 
   if (failures != 0) {
