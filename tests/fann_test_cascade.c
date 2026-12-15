@@ -239,6 +239,11 @@ static void assert_train_around_cascadetrain(enum fann_train_enum algorithm) {
   fann_destroy(ann);
 }
 
+static void test_train_incremental_around_cascadetrain(void **state) {
+  (void)state;
+  assert_train_around_cascadetrain(FANN_TRAIN_INCREMENTAL);
+}
+
 static void test_train_batch_around_cascadetrain(void **state) {
   (void)state;
   assert_train_around_cascadetrain(FANN_TRAIN_BATCH);
@@ -259,6 +264,11 @@ static void test_train_sarprop_around_cascadetrain(void **state) {
   assert_train_around_cascadetrain(FANN_TRAIN_SARPROP);
 }
 
+static void test_train_adam_around_cascadetrain(void **state) {
+  (void)state;
+  assert_train_around_cascadetrain(FANN_TRAIN_ADAM);
+}
+
 int main(void) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test_setup(test_cascadetrain_on_data, fann_test_setup),
@@ -269,10 +279,12 @@ int main(void) {
       cmocka_unit_test_setup(test_cascadetrain_batch, fann_test_setup),
       cmocka_unit_test_setup(test_cascadetrain_callback, fann_test_setup),
       cmocka_unit_test_setup(test_copy_and_save_after_cascadetrain, fann_test_setup),
+      cmocka_unit_test_setup(test_train_incremental_around_cascadetrain, fann_test_setup),
       cmocka_unit_test_setup(test_train_batch_around_cascadetrain, fann_test_setup),
       cmocka_unit_test_setup(test_train_rprop_around_cascadetrain, fann_test_setup),
       cmocka_unit_test_setup(test_train_quickprop_around_cascadetrain, fann_test_setup),
       cmocka_unit_test_setup(test_train_sarprop_around_cascadetrain, fann_test_setup),
+      cmocka_unit_test_setup(test_train_adam_around_cascadetrain, fann_test_setup),
   };
 
   return cmocka_run_group_tests(tests, NULL, NULL);

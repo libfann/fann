@@ -215,6 +215,16 @@ float fann_train_outputs_epoch(struct fann *ann, struct fann_train_data *data) {
   return fann_get_MSE(ann);
 }
 
+/* The arrays that incremental training and the Adam algorithm keep for each weight are only valid
+ * for the connections that the network had when they were allocated. They are allocated again when
+ * they are needed.
+ */
+static void fann_free_weight_history(struct fann *ann) {
+  fann_safe_free(ann->prev_weights_deltas);
+  fann_safe_free(ann->adam_m);
+  fann_safe_free(ann->adam_v);
+}
+
 int fann_reallocate_connections(struct fann *ann, unsigned int total_connections) {
   /* The connections are allocated, but the pointers inside are
    * first moved in the end of the cascade training session.
@@ -255,6 +265,8 @@ int fann_reallocate_connections(struct fann *ann, unsigned int total_connections
     fann_error((struct fann_error *)ann, FANN_E_CANT_ALLOCATE_MEM);
     return -1;
   }
+
+  fann_free_weight_history(ann);
 
   ann->total_connections_allocated = total_connections;
 
@@ -894,6 +906,8 @@ void fann_install_candidate(struct fann *ann) {
 
   layer = fann_add_layer(ann, ann->last_layer - 1);
   fann_add_candidate_neuron(ann, layer);
+  /* the weights have moved */
+  fann_free_weight_history(ann);
   return;
 }
 
