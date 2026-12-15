@@ -217,6 +217,20 @@ static void test_set_params(void **state) {
   fann_destroy(ann);
 }
 
+static void test_copy_params(void **state) {
+  struct fann *ann = create_network_with_params();
+  struct fann *copy = fann_copy(ann);
+  (void)state;
+
+  assert_params(copy, 0);
+  assert_same_network(ann, copy);
+
+  /* the copy does not share anything with the original */
+  fann_destroy(ann);
+  assert_params(copy, 0);
+  fann_destroy(copy);
+}
+
 static void test_save_params(void **state) {
   struct fann *ann = create_network_with_params();
   struct fann *loaded;
@@ -512,6 +526,7 @@ int main(void) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test_setup(test_default_params, fann_test_setup),
       cmocka_unit_test_setup(test_set_params, fann_test_setup),
+      cmocka_unit_test_setup(test_copy_params, fann_test_setup),
       cmocka_unit_test_setup(test_save_params, fann_test_setup),
       cmocka_unit_test_setup(test_save_sparse_and_shortcut, fann_test_setup),
       cmocka_unit_test_setup(test_activation_function, fann_test_setup),

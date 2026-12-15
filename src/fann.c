@@ -837,6 +837,8 @@ FANN_EXTERNAL struct fann *FANN_API fann_copy(struct fann *orig) {
   copy->cascade_weight_multiplier = orig->cascade_weight_multiplier;
   copy->cascade_max_out_epochs = orig->cascade_max_out_epochs;
   copy->cascade_max_cand_epochs = orig->cascade_max_cand_epochs;
+  copy->cascade_min_out_epochs = orig->cascade_min_out_epochs;
+  copy->cascade_min_cand_epochs = orig->cascade_min_cand_epochs;
 
   /* copy cascade activation functions */
   copy->cascade_activation_functions_count = orig->cascade_activation_functions_count;
@@ -877,6 +879,11 @@ FANN_EXTERNAL struct fann *FANN_API fann_copy(struct fann *orig) {
   copy->rprop_delta_min = orig->rprop_delta_min;
   copy->rprop_delta_max = orig->rprop_delta_max;
   copy->rprop_delta_zero = orig->rprop_delta_zero;
+  copy->sarprop_weight_decay_shift = orig->sarprop_weight_decay_shift;
+  copy->sarprop_step_error_threshold_factor = orig->sarprop_step_error_threshold_factor;
+  copy->sarprop_step_error_shift = orig->sarprop_step_error_shift;
+  copy->sarprop_temperature = orig->sarprop_temperature;
+  copy->sarprop_epoch = orig->sarprop_epoch;
 
   /* Copy Adam optimizer parameters */
   copy->adam_beta1 = orig->adam_beta1;
