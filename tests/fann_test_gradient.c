@@ -213,6 +213,11 @@ static void test_gradient_shortcut_batch(void **state) {
   assert_gradient(create_shortcut(), FANN_TRAIN_BATCH);
 }
 
+static void test_gradient_sparse_incremental(void **state) {
+  (void)state;
+  assert_gradient(create_sparse(), FANN_TRAIN_INCREMENTAL);
+}
+
 static void test_gradient_sparse_batch(void **state) {
   (void)state;
   assert_gradient(create_sparse(), FANN_TRAIN_BATCH);
@@ -237,6 +242,7 @@ int main(void) {
       cmocka_unit_test_setup(test_gradient_batch, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_shortcut_incremental, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_shortcut_batch, fann_test_setup),
+      cmocka_unit_test_setup(test_gradient_sparse_incremental, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_sparse_batch, fann_test_setup),
   };
 

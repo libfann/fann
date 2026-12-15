@@ -340,7 +340,7 @@ void fann_backpropagate_MSE(struct fann *ann) {
    Update weights for incremental training
 */
 void fann_update_weights(struct fann *ann) {
-  struct fann_neuron *neuron_it, *last_neuron, *prev_neurons;
+  struct fann_neuron *neuron_it, *last_neuron, *prev_neurons, **connections;
   fann_type tmp_error, delta_w, *weights;
   struct fann_layer *layer_it;
   unsigned int i;
@@ -396,8 +396,9 @@ void fann_update_weights(struct fann *ann) {
         num_connections = neuron_it->last_con - neuron_it->first_con;
         weights = ann->weights + neuron_it->first_con;
         weights_deltas = deltas_begin + neuron_it->first_con;
+        connections = ann->connections + neuron_it->first_con;
         for (i = 0; i != num_connections; i++) {
-          delta_w = tmp_error * prev_neurons[i].value + learning_momentum * weights_deltas[i];
+          delta_w = tmp_error * connections[i]->value + learning_momentum * weights_deltas[i];
           weights[i] += delta_w;
           weights_deltas[i] = delta_w;
         }
