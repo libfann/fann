@@ -136,7 +136,7 @@ void fann_error(struct fann_error *errdat, const enum fann_errno_enum errno_f, .
       vsnprintf(errstr, errstr_max, "Unable to open train data file \"%s\" for writing.\n", ap);
       break;
     case FANN_E_CANT_OPEN_TD_R:
-      vsnprintf(errstr, errstr_max, "Unable to open train data file \"%s\" for writing.\n", ap);
+      vsnprintf(errstr, errstr_max, "Unable to open train data file \"%s\" for reading.\n", ap);
       break;
     case FANN_E_CANT_READ_TD:
       vsnprintf(errstr, errstr_max, "Error reading info from train data file \"%s\", line: %d.\n",

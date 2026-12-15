@@ -34,7 +34,7 @@ fann_read_train_from_file(const char *configuration_file) {
   FILE *file = fopen(configuration_file, "r");
 
   if (!file) {
-    fann_error(NULL, FANN_E_CANT_OPEN_CONFIG_R, configuration_file);
+    fann_error(NULL, FANN_E_CANT_OPEN_TD_R, configuration_file);
     return NULL;
   }
 

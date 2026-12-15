@@ -163,6 +163,20 @@ static void test_default_error_log(void **state) {
                    "FANN Error 17: Index 5 is out of bound.\n");
 }
 
+static void test_missing_train_file(void **state) {
+  FILE *log = fopen(FANN_TEST_TMP_FILE, "w");
+  (void)state;
+
+  assert_non_null(log);
+  fann_set_error_log(NULL, log);
+  assert_null(fann_read_train_from_file(MISSING_FILE));
+  fann_set_error_log(NULL, NULL);
+  fclose(log);
+
+  assert_log_equal("FANN Error 9: Unable to open train data file \"" MISSING_FILE
+                   "\" for reading.\n");
+}
+
 int main(void) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test_setup_teardown(test_no_error, quiet_setup, quiet_teardown),
@@ -172,6 +186,7 @@ int main(void) {
       cmocka_unit_test_setup_teardown(test_error_of_copy, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_error_log, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_default_error_log, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_missing_train_file, quiet_setup, quiet_teardown),
   };
 
   return cmocka_run_group_tests(tests, NULL, NULL);
