@@ -429,6 +429,21 @@ static void test_training_data_assignment() {
   CHECK(assigned.length_train_data() == 0);
 }
 
+static void test_error_string() {
+  neural_net net(LAYER, 3, 2, 3, 1);
+
+  net.set_error_log(NULL);
+  CHECK(net.get_errno() == FANN_E_NO_ERROR);
+  CHECK(net.get_errstr() == "");
+
+  /* the network does not have this layer */
+  CHECK(net.get_activation_steepness(5, 0) == -1);
+  CHECK(net.get_errno() == FANN_E_INDEX_OUT_OF_BOUND);
+  CHECK(net.get_errstr() == "Index 5 is out of bound.\n");
+  CHECK(net.get_errno() == FANN_E_NO_ERROR);
+  CHECK(net.get_errstr() == "");
+}
+
 int main() {
   RUN(test_enum_values);
   RUN(test_constructors);
@@ -441,6 +456,7 @@ int main() {
   RUN(test_training_data_callback);
   RUN(test_network_assignment);
   RUN(test_training_data_assignment);
+  RUN(test_error_string);
 
   if (failures != 0) {
     std::fprintf(stderr, "%d check(s) failed\n", failures);

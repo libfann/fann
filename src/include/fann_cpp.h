@@ -2889,14 +2889,15 @@ class neural_net {
 
   /* Method: get_errstr
 
-     Returns the last errstr.
+     Returns the last errstr, or an empty string if there is no error.
 
-     This function calls <fann_reset_errno> and <fann_reset_errstr>
+     This function calls <fann_reset_errno>
 
      This function appears in FANN >= 1.1.0.
    */
   std::string get_errstr() {
-    return std::string(fann_get_errstr(reinterpret_cast<struct fann_error *>(ann)));
+    const char *errstr = fann_get_errstr(reinterpret_cast<struct fann_error *>(ann));
+    return errstr != NULL ? std::string(errstr) : std::string();
   }
 
   /* Method: print_error

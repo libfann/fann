@@ -141,9 +141,10 @@ FANN_EXTERNAL void FANN_API fann_reset_errstr(struct fann_error *errdat);
 
 /* Function: fann_get_errstr
 
-   Returns the last errstr.
+   Returns the last errstr, or NULL if there is no error.
 
-   This function calls <fann_reset_errno> and <fann_reset_errstr>
+   This function calls <fann_reset_errno>. The returned string must not be freed, it is valid until
+   the next error, a call of <fann_reset_errstr> or the destruction of the structure.
 
    This function appears in FANN >= 1.1.0.
  */

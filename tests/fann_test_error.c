@@ -67,6 +67,40 @@ static void test_error(void **state) {
   fann_destroy(ann);
 }
 
+static void test_get_errstr(void **state) {
+  struct fann *ann = fann_create_standard(3, 2, 3, 1);
+  struct fann_error *error = (struct fann_error *)ann;
+  (void)state;
+
+  assert_non_null(ann);
+  cause_error(ann);
+  assert_string_equal("Index 5 is out of bound.\n", fann_get_errstr(error));
+
+  /* reading the message resets the error */
+  assert_int_equal(FANN_E_NO_ERROR, fann_get_errno(error));
+  assert_null(fann_get_errstr(error));
+  fann_destroy(ann);
+}
+
+static void test_reset_errstr(void **state) {
+  struct fann *ann = fann_create_standard(3, 2, 3, 1);
+  struct fann_error *error = (struct fann_error *)ann;
+  (void)state;
+
+  assert_non_null(ann);
+  cause_error(ann);
+  fann_reset_errstr(error);
+  assert_null(fann_get_errstr(error));
+
+  /* a longer message than the one before */
+  cause_error(ann);
+  assert_int_equal(-1, fann_save(ann, MISSING_FILE "/file"));
+  assert_int_equal(FANN_E_CANT_OPEN_CONFIG_W, fann_get_errno(error));
+  assert_string_equal("Unable to open configuration file \"" MISSING_FILE "/file\" for writing.\n",
+                      fann_get_errstr(error));
+  fann_destroy(ann);
+}
+
 static void test_error_log(void **state) {
   struct fann *ann = fann_create_standard(3, 2, 3, 1);
   FILE *log = fopen(FANN_TEST_TMP_FILE, "w");
@@ -109,6 +143,8 @@ int main(void) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test_setup_teardown(test_no_error, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_error, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_get_errstr, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_reset_errstr, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_error_log, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_default_error_log, quiet_setup, quiet_teardown),
   };

@@ -67,12 +67,12 @@ FANN_EXTERNAL enum fann_errno_enum FANN_API fann_get_errno(struct fann_error *er
 /* returns the last errstr
  */
 FANN_EXTERNAL char *FANN_API fann_get_errstr(struct fann_error *errdat) {
-  char *errstr = errdat->errstr;
+  if (errdat->errno_f == FANN_E_NO_ERROR) return NULL;
 
+  /* The message can not be freed here, because it is returned. */
   fann_reset_errno(errdat);
-  fann_reset_errstr(errdat);
 
-  return errstr;
+  return errdat->errstr;
 }
 
 /* change where errors are logged to
