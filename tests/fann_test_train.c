@@ -126,6 +126,11 @@ static void test_train_quickprop_xor(void **state) {
   assert_train_algorithm_on_xor(FANN_TRAIN_QUICKPROP, 0.7f, 500);
 }
 
+static void test_train_sarprop_xor(void **state) {
+  (void)state;
+  assert_train_algorithm_on_xor(FANN_TRAIN_SARPROP, 0.7f, 5000);
+}
+
 static void test_train_adam_xor(void **state) {
   (void)state;
   assert_train_algorithm_on_xor(FANN_TRAIN_ADAM, 0.01f, 5000);
@@ -440,6 +445,7 @@ int main(void) {
       cmocka_unit_test_setup(test_train_batch_xor, fann_test_setup),
       cmocka_unit_test_setup(test_train_rprop_xor, fann_test_setup),
       cmocka_unit_test_setup(test_train_quickprop_xor, fann_test_setup),
+      cmocka_unit_test_setup(test_train_sarprop_xor, fann_test_setup),
       cmocka_unit_test_setup(test_train_adam_xor, fann_test_setup),
       cmocka_unit_test_setup(test_train_on_file, fann_test_setup),
       cmocka_unit_test_setup(test_train_stop_function_bit, fann_test_setup),

@@ -831,6 +831,8 @@ void fann_update_weights_sarprop(struct fann *ann, unsigned int epoch, unsigned 
 
       slope = 0.0;
     } else {
+      /* the step stays the same, without this it would be the step of the previous weight */
+      next_step = prev_step;
       if (slope < 0.0)
         weights[i] += prev_step;
       else
