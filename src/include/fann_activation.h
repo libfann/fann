@@ -69,14 +69,14 @@ __doublefann_h__ is not defined
 /* FANN_GAUSSIAN */
 /* #define fann_gaussian(steepness, sum) (exp(-sum * steepness * sum * steepness)) */
 #define fann_gaussian_real(sum) (FANN_EXP(-sum * sum))
-#define fann_gaussian_derive(steepness, value, sum) (-2.0f * sum * value * steepness * steepness)
+#define fann_gaussian_derive(steepness, value, sum) (-2.0f * sum * value * steepness)
 
 /* FANN_GAUSSIAN_SYMMETRIC */
 /* #define fann_gaussian_symmetric(steepness, sum) ((exp(-sum * steepness * sum *
  * steepness)*2.0)-1.0) */
 #define fann_gaussian_symmetric_real(sum) ((FANN_EXP(-sum * sum) * 2.0f) - 1.0f)
 #define fann_gaussian_symmetric_derive(steepness, value, sum) \
-  (-2.0f * sum * (value + 1.0f) * steepness * steepness)
+  (-2.0f * sum * (value + 1.0f) * steepness)
 
 /* FANN_ELLIOT */
 /* #define fann_elliot(steepness, sum) (((sum * steepness) / 2.0f) / (1.0f + fann_abs(sum *
@@ -94,19 +94,19 @@ __doublefann_h__ is not defined
 
 /* FANN_SIN_SYMMETRIC */
 #define fann_sin_symmetric_real(sum) (FANN_SIN(sum))
-#define fann_sin_symmetric_derive(steepness, sum) (steepness * cos(steepness * sum))
+#define fann_sin_symmetric_derive(steepness, sum) (steepness * cos(sum))
 
 /* FANN_COS_SYMMETRIC */
 #define fann_cos_symmetric_real(sum) (FANN_COS(sum))
-#define fann_cos_symmetric_derive(steepness, sum) (steepness * -sin(steepness * sum))
+#define fann_cos_symmetric_derive(steepness, sum) (steepness * -sin(sum))
 
 /* FANN_SIN */
 #define fann_sin_real(sum) (FANN_SIN(sum) / 2.0f + 0.5f)
-#define fann_sin_derive(steepness, sum) (steepness * cos(steepness * sum) / 2.0f)
+#define fann_sin_derive(steepness, sum) (steepness * cos(sum) / 2.0f)
 
 /* FANN_COS */
 #define fann_cos_real(sum) (FANN_COS(sum) / 2.0f + 0.5f)
-#define fann_cos_derive(steepness, sum) (steepness * -sin(steepness * sum) / 2.0f)
+#define fann_cos_derive(steepness, sum) (steepness * -sin(sum) / 2.0f)
 
 #define fann_activation_switch(activation_function, value, result)                                 \
   switch (activation_function) {                                                                   \

@@ -557,6 +557,8 @@ void fann_update_candidate_slopes(struct fann *ann) {
         fann_activation(ann, cand_it->activation_function, cand_it->activation_steepness, cand_sum);
     /* printf("%f = sigmoid(%f);\n", activation, cand_sum); */
 
+    /* the sum of a neuron includes the steepness, like in fann_run */
+    cand_sum = fann_mult(cand_it->activation_steepness, cand_sum);
     cand_it->sum = cand_sum;
     cand_it->value = activation;
 

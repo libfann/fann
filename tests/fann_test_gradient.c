@@ -164,8 +164,14 @@ static void assert_gradient_of_function(enum fann_activationfunc_enum function) 
 GRADIENT_TEST(linear, FANN_LINEAR)
 GRADIENT_TEST(sigmoid, FANN_SIGMOID)
 GRADIENT_TEST(sigmoid_symmetric, FANN_SIGMOID_SYMMETRIC)
+GRADIENT_TEST(gaussian, FANN_GAUSSIAN)
+GRADIENT_TEST(gaussian_symmetric, FANN_GAUSSIAN_SYMMETRIC)
 GRADIENT_TEST(elliot, FANN_ELLIOT)
 GRADIENT_TEST(elliot_symmetric, FANN_ELLIOT_SYMMETRIC)
+GRADIENT_TEST(sin_symmetric, FANN_SIN_SYMMETRIC)
+GRADIENT_TEST(cos_symmetric, FANN_COS_SYMMETRIC)
+GRADIENT_TEST(sin, FANN_SIN)
+GRADIENT_TEST(cos, FANN_COS)
 GRADIENT_TEST(relu, FANN_LINEAR_PIECE_RECT)
 GRADIENT_TEST(leaky_relu, FANN_LINEAR_PIECE_RECT_LEAKY)
 
@@ -217,8 +223,14 @@ int main(void) {
       cmocka_unit_test_setup(test_gradient_linear, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_sigmoid, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_sigmoid_symmetric, fann_test_setup),
+      cmocka_unit_test_setup(test_gradient_gaussian, fann_test_setup),
+      cmocka_unit_test_setup(test_gradient_gaussian_symmetric, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_elliot, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_elliot_symmetric, fann_test_setup),
+      cmocka_unit_test_setup(test_gradient_sin_symmetric, fann_test_setup),
+      cmocka_unit_test_setup(test_gradient_cos_symmetric, fann_test_setup),
+      cmocka_unit_test_setup(test_gradient_sin, fann_test_setup),
+      cmocka_unit_test_setup(test_gradient_cos, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_relu, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_leaky_relu, fann_test_setup),
       cmocka_unit_test_setup(test_gradient_incremental, fann_test_setup),
