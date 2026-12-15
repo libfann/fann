@@ -6,6 +6,12 @@
 
 #define MISSING_FILE FANN_TEST_TMP_FILE ".missing"
 
+/* A file in a directory that does not exist, with a name of 150 characters. */
+#define LONG_MISSING_FILE                                                   \
+  MISSING_FILE                                                              \
+  "/0123456789012345678901234567890123456789012345678901234567890123456789" \
+  "01234567890123456789012345678901234567890123456789012345678901234567890123456789"
+
 /* Keep the errors that the tests cause on purpose out of the output. */
 static int quiet_setup(void **state) {
   fann_set_error_log(NULL, NULL);
@@ -101,6 +107,24 @@ static void test_reset_errstr(void **state) {
   fann_destroy(ann);
 }
 
+static void test_error_of_copy(void **state) {
+  struct fann *ann = fann_create_standard(3, 2, 3, 1);
+  struct fann *copy;
+  (void)state;
+
+  /* a message with a file name can be long */
+  assert_non_null(ann);
+  assert_int_equal(-1, fann_save(ann, LONG_MISSING_FILE));
+  copy = fann_copy(ann);
+  assert_non_null(copy);
+  fann_destroy(ann);
+
+  assert_int_equal(FANN_E_CANT_OPEN_CONFIG_W, fann_get_errno((struct fann_error *)copy));
+  assert_string_equal("Unable to open configuration file \"" LONG_MISSING_FILE "\" for writing.\n",
+                      fann_get_errstr((struct fann_error *)copy));
+  fann_destroy(copy);
+}
+
 static void test_error_log(void **state) {
   struct fann *ann = fann_create_standard(3, 2, 3, 1);
   FILE *log = fopen(FANN_TEST_TMP_FILE, "w");
@@ -145,6 +169,7 @@ int main(void) {
       cmocka_unit_test_setup_teardown(test_error, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_get_errstr, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_reset_errstr, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_error_of_copy, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_error_log, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_default_error_log, quiet_setup, quiet_teardown),
   };

@@ -805,7 +805,7 @@ FANN_EXTERNAL struct fann *FANN_API fann_copy(struct fann *orig) {
   }
   copy->errno_f = orig->errno_f;
   if (orig->errstr) {
-    copy->errstr = (char *)malloc(FANN_ERRSTR_MAX);
+    copy->errstr = (char *)malloc(strlen(orig->errstr) + 1);
     if (copy->errstr == NULL) {
       fann_destroy(copy);
       return NULL;
