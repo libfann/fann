@@ -453,6 +453,10 @@ static void test_parameters() {
   CHECK_PARAM(rprop_delta_min, 0.001f);
   CHECK_PARAM(rprop_delta_max, 40.0f);
   CHECK_PARAM(rprop_delta_zero, 0.2f);
+  CHECK_PARAM(sarprop_weight_decay_shift, -5.5f);
+  CHECK_PARAM(sarprop_step_error_threshold_factor, 0.2f);
+  CHECK_PARAM(sarprop_step_error_shift, 1.5f);
+  CHECK_PARAM(sarprop_temperature, 0.02f);
   CHECK_PARAM(cascade_output_change_fraction, 0.02f);
   CHECK_PARAM(cascade_output_stagnation_epochs, 10u);
   CHECK_PARAM(cascade_candidate_change_fraction, 0.03f);
@@ -465,6 +469,9 @@ static void test_parameters() {
 
   /* the other parameters have kept their values */
   CHECK(net.get_rprop_delta_max() == 40.0f);
+  CHECK(net.get_sarprop_weight_decay_shift() == -5.5f);
+  CHECK(net.get_sarprop_step_error_threshold_factor() == 0.2f);
+  CHECK(net.get_sarprop_step_error_shift() == 1.5f);
 }
 
 static void test_error_string() {

@@ -1535,7 +1535,7 @@ class neural_net {
   float get_sarprop_weight_decay_shift() {
     float res = 0.0f;
     if (ann != NULL) {
-      res = fann_get_rprop_delta_max(ann);
+      res = fann_get_sarprop_weight_decay_shift(ann);
     }
     return res;
   }
@@ -1569,7 +1569,7 @@ class neural_net {
   float get_sarprop_step_error_threshold_factor() {
     float res = 0.0f;
     if (ann != NULL) {
-      res = fann_get_rprop_delta_max(ann);
+      res = fann_get_sarprop_step_error_threshold_factor(ann);
     }
     return res;
   }
@@ -1603,7 +1603,7 @@ class neural_net {
   float get_sarprop_step_error_shift() {
     float res = 0.0f;
     if (ann != NULL) {
-      res = fann_get_rprop_delta_max(ann);
+      res = fann_get_sarprop_step_error_shift(ann);
     }
     return res;
   }
@@ -1637,7 +1637,7 @@ class neural_net {
   float get_sarprop_temperature() {
     float res = 0.0f;
     if (ann != NULL) {
-      res = fann_get_rprop_delta_max(ann);
+      res = fann_get_sarprop_temperature(ann);
     }
     return res;
   }
