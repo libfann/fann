@@ -38,6 +38,7 @@ foreach(variant double float fixed)
   fann_add_c_test(fann_test_create ${variant})
   fann_add_c_test(fann_test_data ${variant})
   fann_add_c_test(fann_test_error ${variant})
+  fann_add_c_test(fann_test_io ${variant})
   fann_add_c_test(fann_test_params ${variant})
 endforeach()
 
