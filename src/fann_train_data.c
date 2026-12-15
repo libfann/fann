@@ -69,6 +69,7 @@ FANN_EXTERNAL void FANN_API fann_destroy_train(struct fann_train_data *data) {
   if (data->output != NULL) fann_safe_free(data->output[0]);
   fann_safe_free(data->input);
   fann_safe_free(data->output);
+  fann_safe_free(data->errstr);
   fann_safe_free(data);
 }
 

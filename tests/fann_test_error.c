@@ -177,6 +177,26 @@ static void test_missing_train_file(void **state) {
                    "\" for reading.\n");
 }
 
+static void test_train_data_error(void **state) {
+  struct fann_train_data *data = fann_create_train(2, 3, 1);
+  struct fann_error *error = (struct fann_error *)data;
+  (void)state;
+
+  assert_non_null(data);
+  assert_int_equal(FANN_E_NO_ERROR, fann_get_errno(error));
+
+  assert_int_equal(-1, fann_save_train(data, MISSING_FILE "/file"));
+  assert_int_equal(FANN_E_CANT_OPEN_TD_W, fann_get_errno(error));
+  assert_string_equal("Unable to open train data file \"" MISSING_FILE "/file\" for writing.\n",
+                      fann_get_errstr(error));
+  assert_int_equal(FANN_E_NO_ERROR, fann_get_errno(error));
+
+  /* the data is destroyed while it has an error message */
+  assert_int_equal(-1, fann_save_train(data, MISSING_FILE "/file"));
+  assert_int_equal(FANN_E_CANT_OPEN_TD_W, fann_get_errno(error));
+  fann_destroy_train(data);
+}
+
 int main(void) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test_setup_teardown(test_no_error, quiet_setup, quiet_teardown),
@@ -187,6 +207,7 @@ int main(void) {
       cmocka_unit_test_setup_teardown(test_error_log, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_default_error_log, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_missing_train_file, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_train_data_error, quiet_setup, quiet_teardown),
   };
 
   return cmocka_run_group_tests(tests, NULL, NULL);
