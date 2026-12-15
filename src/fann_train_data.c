@@ -453,15 +453,16 @@ FANN_EXTERNAL struct fann_train_data *FANN_API
 fann_merge_train_data(struct fann_train_data *data1, struct fann_train_data *data2) {
   unsigned int i;
   fann_type *data_input, *data_output;
-  struct fann_train_data *dest = (struct fann_train_data *)malloc(sizeof(struct fann_train_data));
-
-  if (dest == NULL) {
-    fann_error((struct fann_error *)data1, FANN_E_CANT_ALLOCATE_MEM);
-    return NULL;
-  }
+  struct fann_train_data *dest;
 
   if ((data1->num_input != data2->num_input) || (data1->num_output != data2->num_output)) {
     fann_error((struct fann_error *)data1, FANN_E_TRAIN_DATA_MISMATCH);
+    return NULL;
+  }
+
+  dest = (struct fann_train_data *)malloc(sizeof(struct fann_train_data));
+  if (dest == NULL) {
+    fann_error((struct fann_error *)data1, FANN_E_CANT_ALLOCATE_MEM);
     return NULL;
   }
 
@@ -578,15 +579,16 @@ FANN_EXTERNAL struct fann_train_data *FANN_API fann_subset_train_data(struct fan
                                                                       unsigned int length) {
   unsigned int i;
   fann_type *data_input, *data_output;
-  struct fann_train_data *dest = (struct fann_train_data *)malloc(sizeof(struct fann_train_data));
+  struct fann_train_data *dest;
 
-  if (dest == NULL) {
-    fann_error((struct fann_error *)data, FANN_E_CANT_ALLOCATE_MEM);
+  if (pos > data->num_data || length > data->num_data - pos) {
+    fann_error((struct fann_error *)data, FANN_E_TRAIN_DATA_SUBSET, pos, length, data->num_data);
     return NULL;
   }
 
-  if (pos > data->num_data || pos + length > data->num_data) {
-    fann_error((struct fann_error *)data, FANN_E_TRAIN_DATA_SUBSET, pos, length, data->num_data);
+  dest = (struct fann_train_data *)malloc(sizeof(struct fann_train_data));
+  if (dest == NULL) {
+    fann_error((struct fann_error *)data, FANN_E_CANT_ALLOCATE_MEM);
     return NULL;
   }
 

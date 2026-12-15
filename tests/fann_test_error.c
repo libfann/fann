@@ -1,5 +1,6 @@
 /* Tests for the error state of networks and training data, and for the error log. */
 
+#include <limits.h>
 #include <string.h>
 
 #include "fann_test.h"
@@ -197,6 +198,50 @@ static void test_train_data_error(void **state) {
   fann_destroy_train(data);
 }
 
+static void test_subset_train_data_error(void **state) {
+  struct fann_train_data *data = fann_create_train(2, 3, 1);
+  struct fann_error *error = (struct fann_error *)data;
+  (void)state;
+
+  assert_non_null(data);
+  assert_null(fann_subset_train_data(data, 1, 2));
+  assert_int_equal(FANN_E_TRAIN_DATA_SUBSET, fann_get_errno(error));
+  assert_string_equal("Subset from 1 of length 2 not valid in training set of length 2.\n",
+                      fann_get_errstr(error));
+
+  /* the end of the subset does not fit in an unsigned int */
+  assert_null(fann_subset_train_data(data, 1, UINT_MAX));
+  assert_int_equal(FANN_E_TRAIN_DATA_SUBSET, fann_get_errno(error));
+  fann_reset_errno(error);
+
+  assert_null(fann_subset_train_data(data, 3, 0));
+  assert_int_equal(FANN_E_TRAIN_DATA_SUBSET, fann_get_errno(error));
+  fann_destroy_train(data);
+}
+
+static void test_merge_train_data_mismatch(void **state) {
+  struct fann_train_data *data = fann_create_train(2, 3, 1);
+  struct fann_train_data *other_input = fann_create_train(2, 2, 1);
+  struct fann_train_data *other_output = fann_create_train(2, 3, 2);
+  struct fann_error *error = (struct fann_error *)data;
+  (void)state;
+
+  assert_non_null(data);
+  assert_non_null(other_input);
+  assert_non_null(other_output);
+
+  assert_null(fann_merge_train_data(data, other_input));
+  assert_int_equal(FANN_E_TRAIN_DATA_MISMATCH, fann_get_errno(error));
+  assert_string_equal("Training data must be of equivalent structure.\n", fann_get_errstr(error));
+
+  assert_null(fann_merge_train_data(data, other_output));
+  assert_int_equal(FANN_E_TRAIN_DATA_MISMATCH, fann_get_errno(error));
+
+  fann_destroy_train(data);
+  fann_destroy_train(other_input);
+  fann_destroy_train(other_output);
+}
+
 int main(void) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test_setup_teardown(test_no_error, quiet_setup, quiet_teardown),
@@ -208,6 +253,8 @@ int main(void) {
       cmocka_unit_test_setup_teardown(test_default_error_log, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_missing_train_file, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_train_data_error, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_subset_train_data_error, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_merge_train_data_mismatch, quiet_setup, quiet_teardown),
   };
 
   return cmocka_run_group_tests(tests, NULL, NULL);
