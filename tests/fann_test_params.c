@@ -361,6 +361,8 @@ static void test_activation_of_missing_neuron(void **state) {
   assert_no_neuron(ann, 3, 0);
   assert_no_neuron(ann, -1, 0);
   assert_no_neuron(ann, 1, 5);
+  assert_no_neuron(ann, 1, -1);
+  assert_no_neuron(ann, 2, -1);
 
   fann_set_activation_function_layer(ann, FANN_LINEAR, 0);
   assert_int_equal(FANN_E_INDEX_OUT_OF_BOUND, fann_get_errno(error));
