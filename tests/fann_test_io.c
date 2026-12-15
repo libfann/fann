@@ -214,6 +214,45 @@ static void test_load_invalid_layers(void **state) {
   assert_null(fann_create_from_file(FANN_TEST_TMP_FILE));
 }
 
+static void test_load_truncated_file(void **state) {
+  char content[MAX_FILE_SIZE];
+  struct fann *ann = create_known_network();
+  size_t length, last_connection;
+  (void)state;
+
+#ifndef FIXEDFANN
+  {
+    fann_type input[] = {0.0, 1.0, 2.0, 5.0};
+    fann_type output[] = {1.0, 3.0};
+    struct fann_train_data *data = fann_create_train_array(2, 2, input, 1, output);
+
+    /* this adds the scaling parameters to the file */
+    assert_non_null(data);
+    assert_int_equal(0, fann_set_scaling_params(ann, data, -1.0f, 1.0f, 0.0f, 1.0f));
+    fann_destroy_train(data);
+  }
+#endif
+  assert_int_equal(0, fann_save(ann, FANN_TEST_TMP_FILE));
+  fann_destroy(ann);
+
+  length = read_file(content);
+  last_connection = (size_t)(strrchr(content, '(') - content);
+
+  /* no part of the file can be read as a network, the weight is what the last connection has */
+  for (size_t i = 0; i <= last_connection; i++) {
+    write_file(content, i);
+    ann = fann_create_from_file(FANN_TEST_TMP_FILE);
+    if (ann != NULL) {
+      fann_destroy(ann);
+      fail_msg("the first %u of %u characters were read as a network", (unsigned int)i,
+               (unsigned int)length);
+    }
+  }
+
+  write_file(content, length);
+  assert_known_network(fann_create_from_file(FANN_TEST_TMP_FILE));
+}
+
 /* Files that were saved by older versions do not have the parameters of the Adam algorithm. */
 static void assert_load_previous_version(const char *version, int has_scale_line) {
   struct fann *ann = create_known_network();
@@ -462,6 +501,7 @@ int main(void) {
       cmocka_unit_test_setup_teardown(test_save_to_missing_directory, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_load_wrong_version, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_load_invalid_layers, quiet_setup, quiet_teardown),
+      cmocka_unit_test_setup_teardown(test_load_truncated_file, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_load_version_2_1, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_load_version_2_0, quiet_setup, quiet_teardown),
       cmocka_unit_test_setup_teardown(test_load_version_1_1, quiet_setup, quiet_teardown),

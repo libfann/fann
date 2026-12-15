@@ -360,7 +360,9 @@ struct fann *fann_create_from_fd(FILE *conf, const char *configuration_file) {
     return NULL;
   }
 
-  if (fread(read_version, 1, strlen(FANN_CONF_VERSION "\n"), conf) == 1) {
+  if (fread(read_version, 1, strlen(FANN_CONF_VERSION "\n"), conf) !=
+      strlen(FANN_CONF_VERSION "\n")) {
+    free(read_version);
     fann_error(NULL, FANN_E_CANT_READ_CONFIG, "FANN_VERSION", configuration_file);
     return NULL;
   }
