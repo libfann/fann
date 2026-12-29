@@ -962,7 +962,8 @@ class neural_net {
      Return the learning rate.
 
      The learning rate is used to determine how aggressive training should be for some of the
-     training algorithms (FANN::TRAIN_INCREMENTAL, FANN::TRAIN_BATCH, FANN::TRAIN_QUICKPROP).
+     training algorithms (FANN::TRAIN_INCREMENTAL, FANN::TRAIN_BATCH, FANN::TRAIN_QUICKPROP,
+     FANN::TRAIN_ADAM).
      Do however note that it is not used in FANN::TRAIN_RPROP.
 
      The default learning rate is 0.7.
