@@ -823,7 +823,8 @@ FANN_EXTERNAL void FANN_API fann_set_training_algorithm(struct fann *ann,
     Return the learning rate.
 
     The learning rate is used to determine how aggressive training should be for some of the
-    training algorithms (FANN_TRAIN_INCREMENTAL, FANN_TRAIN_BATCH, FANN_TRAIN_QUICKPROP).
+    training algorithms (FANN_TRAIN_INCREMENTAL, FANN_TRAIN_BATCH, FANN_TRAIN_QUICKPROP,
+    FANN_TRAIN_ADAM).
     Do however note that it is not used in FANN_TRAIN_RPROP.
 
     The default learning rate is 0.7.

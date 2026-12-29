@@ -14,7 +14,7 @@ Several graphical user interfaces are also available for the library.
 ## FANN Features
 
 * Multilayer Artificial Neural Network Library in C
-* Backpropagation training (RPROP, Quickprop, Batch, Incremental)
+* Backpropagation training (RPROP, Quickprop, SARPROP, Adam, Batch, Incremental)
 * Evolving topology training which dynamically builds and trains the ANN (Cascade2)
 * Easy to use (create, train and run an ANN with just three function calls)
 * Fast (up to 150 times faster execution than other libraries)
